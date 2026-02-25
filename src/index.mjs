@@ -6,19 +6,29 @@ const JIRA_USER_EMAIL = process.env.JIRA_USER_EMAIL;
 const JIRA_API_TOKEN = process.env.JIRA_API_TOKEN;
 const GITHUB_OWNER = process.env.GITHUB_OWNER;
 const GITHUB_REPO = process.env.GITHUB_REPO;
+const GITLAB_OWNER = process.env.GITLAB_OWNER;
+const GITLAB_REPO = process.env.GITLAB_REPO;
 
-for (const [name, val] of Object.entries({
-  JIRA_HOST,
-  JIRA_USER_EMAIL,
-  JIRA_API_TOKEN,
-  GITHUB_OWNER,
-  GITHUB_REPO,
-})) {
+for (const [name, val] of Object.entries({ JIRA_HOST, JIRA_USER_EMAIL, JIRA_API_TOKEN })) {
   if (!val) {
     console.error(`Missing required environment variable: ${name}`);
     process.exit(1);
   }
 }
+
+const hasGitHub = GITHUB_OWNER && GITHUB_REPO;
+const hasGitLab = GITLAB_OWNER && GITLAB_REPO;
+
+if (!hasGitHub && !hasGitLab) {
+  console.error(
+    "Missing required environment variables: set GITHUB_OWNER + GITHUB_REPO or GITLAB_OWNER + GITLAB_REPO",
+  );
+  process.exit(1);
+}
+
+const codeHost = hasGitLab ? "gitlab" : "github";
+const owner = hasGitLab ? GITLAB_OWNER : GITHUB_OWNER;
+const repo = hasGitLab ? GITLAB_REPO : GITHUB_REPO;
 
 const auth = Buffer.from(`${JIRA_USER_EMAIL}:${JIRA_API_TOKEN}`).toString("base64");
 
@@ -56,8 +66,9 @@ const server = http.createServer(async (req, res) => {
   const commentBody = buildCommentBody({
     host: JIRA_HOST,
     issueKey,
-    owner: GITHUB_OWNER,
-    repo: GITHUB_REPO,
+    owner,
+    repo,
+    codeHost,
   });
 
   const url = `https://${JIRA_HOST}/rest/api/3/issue/${issueKey}/comment`;

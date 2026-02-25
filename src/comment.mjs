@@ -3,11 +3,13 @@ const BASE_URL = "https://worktree.io"; // eslint-disable-line default/no-hardco
 /**
  * Build an Atlassian Document Format (ADF) comment body for a Jira issue.
  *
- * @param {{ host: string, issueKey: string, owner: string, repo: string }} params
+ * @param {{ host: string, issueKey: string, owner: string, repo: string, codeHost?: 'github' | 'gitlab' }} params
  * @returns {object} ADF document ready to POST to the Jira REST API v3.
  */
-export function buildCommentBody({ host, issueKey, owner, repo }) {
-  const url = `${BASE_URL}/open?jira_host=${encodeURIComponent(host)}&jira_issue_key=${encodeURIComponent(issueKey)}&owner=${owner}&repo=${repo}`;
+export function buildCommentBody({ host, issueKey, owner, repo, codeHost = "github" }) {
+  const ownerParam = codeHost === "gitlab" ? "gitlab_owner" : "owner";
+  const repoParam = codeHost === "gitlab" ? "gitlab_repo" : "repo";
+  const url = `${BASE_URL}/open?jira_host=${encodeURIComponent(host)}&jira_issue_key=${encodeURIComponent(issueKey)}&${ownerParam}=${owner}&${repoParam}=${repo}`;
 
   return {
     version: 1,
