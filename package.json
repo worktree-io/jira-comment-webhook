@@ -13,6 +13,6 @@
     "lint:fix": "eslint . --fix"
   },
   "devDependencies": {
-    "eslint-config-agent": "^2.0.1"
+    "eslint-config-agent": "^3.1.0"
   }
 }
